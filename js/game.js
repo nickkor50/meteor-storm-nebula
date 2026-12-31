@@ -707,7 +707,11 @@
     goalsLabel: $('goals-label'),
     btnWarpMenu: $('btn-warp-menu'),
     warpLabel: $('warp-label'),
+    warpMenuFrame: $('warp-menu-frame'),
+    warpArt: $('warp-art'),
+    warpCaption: $('warp-caption'),
     menuDaily: $('menu-daily-banner'),
+    menuDailyRow: $('menu-daily-row'),
     menuDailyKicker: $('menu-daily-kicker'),
     menuDailyProgress: $('menu-daily-progress'),
     menuDailyTitle: $('menu-daily-title'),
@@ -4903,32 +4907,32 @@
     el.menuDaily.classList.toggle('is-claimed', claimed);
     el.menuDaily.classList.toggle('is-ad', viaAd);
     el.menuDaily.classList.toggle('is-reset-ready', claimed && lab.resetReady);
-    if (el.menuDailyKicker) el.menuDailyKicker.textContent = claimed ? (lab.resetReady ? (en ? 'WARP USED · RESET AVAILABLE IN TASKS' : 'ВАРП ИСПОЛЬЗОВАН · СБРОС ЗА РЕКЛАМУ В ЗАДАНИЯХ') : (viaAd ? (en ? 'REWARD RECEIVED · AD' : 'НАГРАДА ПОЛУЧЕНА · РЕКЛАМА') : (en ? 'REWARD RECEIVED · TASKS' : 'НАГРАДА ПОЛУЧЕНА · ЗАДАНИЯ'))) : (en ? 'DAILY CHALLENGE · WARP REWARD' : 'ЕЖЕДНЕВНЫЙ ВЫЗОВ · НАГРАДА ВАРП');
+    if (el.menuDailyKicker) el.menuDailyKicker.textContent = claimed ? (lab.resetReady ? (en ? 'WARP USED · RESET AVAILABLE' : 'ВАРП ИСПОЛЬЗОВАН · СБРОС ДОСТУПЕН') : (viaAd ? (en ? 'REWARD RECEIVED · AD' : 'НАГРАДА ПОЛУЧЕНА · РЕКЛАМА') : (en ? 'REWARD RECEIVED · TASKS' : 'НАГРАДА ПОЛУЧЕНА · ЗАДАНИЯ'))) : (en ? 'DAILY CHALLENGE' : 'ЕЖЕДНЕВНЫЙ ВЫЗОВ');
     if (el.menuDailyProgress) el.menuDailyProgress.textContent = claimed ? '✓ 3 / 3' : (done + ' / 3');
     if (el.menuDailyTitle) el.menuDailyTitle.textContent = claimed && lab.resetReady
-      ? (en ? 'Want another warp? Reset the tasks for an ad' : 'Хочешь ещё один варп? Сбрось задания за рекламу')
+      ? (en ? 'Another warp? Reset tasks for an ad' : 'Ещё один варп? Сбрось задания за рекламу')
       : claimed
-      ? (en ? 'Today\'s warp charge has been received' : 'Варп-заряд за сегодня уже получен')
-      : (en ? 'Complete 3 daily tasks → get a warp jump' : 'Выполни 3 задания дня → получи варп-прыжок');
+      ? (en ? 'Today\'s warp charge is already yours' : 'Варп-заряд уже твой')
+      : (en ? '3 tasks → one warp jump' : '3 задания → варп-прыжок');
     if (el.menuDailySub) el.menuDailySub.textContent = claimed && lab.resetReady
-      ? (en ? 'Open Tasks: the bright reset button is there. Then complete the new tasks or watch an ad again for the next charge.' : 'Открой задания: большая кнопка сброса теперь там. Новый круг можно пройти заданиями или снова рекламой ради следующего заряда.')
+      ? (en ? 'Open Tasks — the bright reset button is there. Then finish the new tasks or watch an ad again.' : 'Открой задания — большая кнопка сброса там. Новый круг снова даёт варп.')
       : claimed
-      ? (viaAd ? (en ? 'The ad credited all tasks. A second reward today is not available.' : 'Реклама засчитала все задания. Второй награды за сегодня не будет.') : (en ? 'The tasks are done. An ad today will not give a second charge.' : 'Задания выполнены. Реклама сегодня не даст второй заряд.'))
-      : (en ? 'To the sector of your last death. Or watch one rewarded ad — the choice is exclusive.' : 'К сектору последней гибели. Или посмотри одну рекламу — выбор взаимоисключающий.');
+      ? (viaAd ? (en ? 'All tasks credited. No second reward today.' : 'Все задания засчитаны. Второй награды сегодня нет.') : (en ? 'Tasks complete. An ad today will not add a second charge.' : 'Задания выполнены. Реклама сегодня не даст второй заряд.'))
+      : (en ? 'Return to the sector of your last death — with tasks or one ad.' : 'Возврат в сектор последней гибели — заданиями или рекламой.');
     if (el.menuDailyPips) {
       var pips = el.menuDailyPips.querySelectorAll('i');
       for (var i = 0; i < pips.length; i++) pips[i].classList.toggle('on', claimed || i < done);
     }
     if (el.menuDailyRule) el.menuDailyRule.textContent = claimed && lab.resetReady
-      ? (en ? 'The reset button is inside Tasks. One used warp opens one ad-powered reset.' : 'Кнопка сброса находится внутри «Посмотреть задания». Один использованный варп открывает один сброс за рекламу.')
+      ? (en ? 'Reset is inside Tasks. One used warp gives one ad reset.' : 'Сброс — в разделе «Задания». Один варп = один сброс за рекламу.')
       : en
-      ? 'One warp charge per day: complete all tasks OR watch an ad. Exclusive — never both.'
-      : 'Один варп-заряд в день: выполни все задания ИЛИ посмотри рекламу.';
-    if (el.btnMenuDailyGoals) el.btnMenuDailyGoals.textContent = claimed && lab.resetReady ? (en ? 'RESET TASKS FOR AN AD →' : 'СБРОСИТЬ ЗАДАНИЯ ЗА РЕКЛАМУ →') : (claimed ? (en ? 'VIEW TASKS' : 'ПОСМОТРЕТЬ ЗАДАНИЯ') : (en ? 'VIEW TASKS' : 'К ЗАДАНИЯМ'));
+      ? 'Tasks OR one ad · one warp per day.'
+      : 'Задания ИЛИ реклама · один варп в день.';
+    if (el.btnMenuDailyGoals) el.btnMenuDailyGoals.textContent = claimed && lab.resetReady ? (en ? 'RESET TASKS FOR AN AD →' : 'СБРОС ЗАДАНИЙ ЗА РЕКЛАМУ →') : (claimed ? (en ? 'VIEW TASKS' : 'ПОСМОТРЕТЬ ЗАДАНИЯ') : (en ? 'TASKS' : 'К ЗАДАНИЯМ'));
     if (el.btnMenuDailyAd) {
       el.btnMenuDailyAd.classList.toggle('hidden', claimed);
       el.btnMenuDailyAd.disabled = labAdPending;
-      el.btnMenuDailyAd.textContent = labAdPending ? (en ? 'LOADING AD…' : 'ЗАГРУЖАЕМ РЕКЛАМУ…') : (en ? 'WATCH AD → GET WARP' : 'СМОТРЕТЬ РЕКЛАМУ → ВАРП');
+      el.btnMenuDailyAd.textContent = labAdPending ? (en ? 'LOADING…' : 'ЗАГРУЗКА…') : (en ? 'AD → WARP' : 'РЕКЛАМА → ВАРП');
     }
   }
 
@@ -4988,15 +4992,24 @@
     if (!el.btnWarpMenu || !el.warpLabel) return;
     ensureLabDay();
     var canShow = lab.warpTokens > 0 && lab.hasLastDeath && lab.lastDeathSector > 0;
-    el.btnWarpMenu.classList.toggle('hidden', !canShow);
+    if (el.warpMenuFrame) el.warpMenuFrame.classList.toggle('hidden', !canShow);
+    if (el.menuDailyRow) el.menuDailyRow.classList.toggle('has-warp', canShow);
     if (!canShow) return;
     var en = I18N.getLanguage() === 'en';
+    var sector = lab.lastDeathSector + 1;
+    var caption = en ? 'Return to the sector where your flight ended' : 'Вернуться в сектор, где оборвался твой полёт';
     el.warpLabel.textContent = en
-      ? ('WARP · sector ' + (lab.lastDeathSector + 1) + ' · ×' + lab.warpTokens)
-      : ('ВАРП-ПРЫЖОК · сектор ' + (lab.lastDeathSector + 1) + ' · ×' + lab.warpTokens);
-    el.btnWarpMenu.title = en
-      ? 'Spend one daily warp charge and start directly in the sector of your last death'
-      : 'Потратить один варп-заряд и начать сразу в секторе последней гибели';
+      ? ('sector ' + sector + ' · ×' + lab.warpTokens)
+      : ('сектор ' + sector + ' · ×' + lab.warpTokens);
+    if (el.warpArt) {
+      el.warpArt.src = en ? 'assets/warp-jump-button-en.svg' : 'assets/warp-jump-button-ru.svg';
+      el.warpArt.alt = en ? 'Warp jump button — a ship entering a glowing portal' : 'Кнопка варп-прыжка — корабль входит в сияющий портал';
+    }
+    if (el.warpCaption) el.warpCaption.textContent = caption;
+    el.btnWarpMenu.title = caption + (en
+      ? '. Spend one warp charge to start again in sector ' + sector
+      : '. Один заряд перенесёт тебя сразу в сектор ' + sector);
+    el.btnWarpMenu.setAttribute('aria-label', caption + (en ? '. Warp charges: ' : '. Варп-зарядов: ') + lab.warpTokens + (en ? ', sector ' : ', сектор ') + sector);
   }
 
   function renderDailyReward() {

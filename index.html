@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070614">
   <meta name="description" content="Метеорный шторм — космическая аркада на реакцию: уклоняйся от метеоров, сбивай их и собирай энергию щита." data-i18n-content="meta.description">
   <title data-i18n="meta.title">Метеорный шторм</title>
-<link rel="stylesheet" href="css/style.css?v=20261231-release2">
+<link rel="stylesheet" href="css/style.css?v=20261231-release3">
   <!-- Pikabu Games: официальный PkbSDK подключается внизу страницы после platform.js. -->
 </head>
 <body>
@@ -84,6 +84,7 @@
       <button id="btn-tutorial" class="btn btn-secondary btn-tutorial" type="button">
         <span data-i18n="menu.tutorial">ОБУЧЕНИЕ</span>
       </button>
+      <div id="menu-daily-row" class="menu-daily-row">
       <div id="menu-daily-banner" class="menu-daily-banner" role="region" aria-label="Ежедневные задания и награда">
         <div class="menu-daily-top">
           <span class="menu-daily-kicker" id="menu-daily-kicker">ЕЖЕДНЕВНЫЙ ВЫЗОВ</span>
@@ -92,16 +93,24 @@
         <div class="menu-daily-main">
           <span class="menu-daily-seal" aria-hidden="true">✦</span>
           <span class="menu-daily-copy">
-            <b id="menu-daily-title">Выполни 3 задания дня — получи варп-прыжок</b>
-            <small id="menu-daily-sub">Варп перенесёт к сектору, где ты погиб в прошлый раз</small>
+            <b id="menu-daily-title">3 задания → варп-прыжок</b>
+            <small id="menu-daily-sub">Награда — возврат в сектор последней гибели.</small>
           </span>
         </div>
         <div class="menu-daily-meters" id="menu-daily-pips" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="menu-daily-actions">
           <button id="btn-menu-daily-goals" class="menu-daily-btn menu-daily-btn--goals" type="button">К ЗАДАНИЯМ</button>
-          <button id="btn-menu-daily-ad" class="menu-daily-btn menu-daily-btn--ad" type="button">СМОТРЕТЬ РЕКЛАМУ → ВАРП</button>
+          <button id="btn-menu-daily-ad" class="menu-daily-btn menu-daily-btn--ad" type="button">РЕКЛАМА → ВАРП</button>
         </div>
-        <p class="menu-daily-rule" id="menu-daily-rule">Один варп-заряд в день: выполни все задания ИЛИ посмотри рекламу.</p>
+        <p class="menu-daily-rule" id="menu-daily-rule">Задания ИЛИ реклама · один варп в день.</p>
+      </div>
+      <aside id="warp-menu-frame" class="menu-warp-frame hidden" aria-label="Варп-прыжок к сектору последней гибели">
+        <button id="btn-warp-menu" class="menu-warp-picture" type="button">
+          <img id="warp-art" class="menu-warp-art" src="assets/warp-jump-button-ru.svg" alt="" draggable="false">
+          <span id="warp-label" class="menu-warp-charge">сектор 1 · ×1</span>
+        </button>
+        <p class="menu-warp-caption" id="warp-caption">Вернуться в сектор, где оборвался твой полёт</p>
+      </aside>
       </div>
       <button id="btn-ships-menu" class="menu-ship-btn" type="button" aria-label="Открыть раздел «Корабли» и выбрать корабль" data-i18n-aria-label="menu.shipAria">
         <canvas id="menu-ship-preview" class="menu-ship-preview" aria-hidden="true"></canvas>
@@ -121,9 +130,6 @@
         </button>
         <button id="btn-goals-menu" class="chip chip-btn lab-entry-btn" type="button">
           <span id="goals-label">Цели и испытания</span>
-        </button>
-        <button id="btn-warp-menu" class="chip chip-btn lab-warp-btn hidden" type="button">
-          <span id="warp-label">Варп-прыжок</span>
         </button>
         <button id="btn-reset-progress" class="chip chip-btn chip-danger" type="button" aria-haspopup="dialog">
           <span data-i18n="menu.reset">Сбросить прогресс</span>
@@ -409,8 +415,8 @@
   </noscript>
 </div>
 
-<script src="js/i18n.js?v=20261231-release2"></script>
-<script src="js/platform.js?v=20261231-release2"></script>
+<script src="js/i18n.js?v=20261231-release3"></script>
+<script src="js/platform.js?v=20261231-release3"></script>
 <script>
   // Официальный PkbSDK (Пикабу Игры). Скрипт и init() работают внутри
   // страницы игры на площадке или в тестовом окружении Студии.
@@ -447,6 +453,6 @@
     document.head.appendChild(script);
   })();
 </script>
-<script src="js/game.js?v=20261231-release2"></script>
+<script src="js/game.js?v=20261231-release3"></script>
 </body>
 </html>

@@ -3001,6 +3001,177 @@ summary:focus-visible {
   .daily-reset-panel.is-ready, .daily-reset-panel.is-ready::before, .daily-reset-icon, .daily-reset-btn, .menu-daily-banner.is-reset-ready, .menu-daily-banner.is-reset-ready .menu-daily-btn--goals { animation: none; }
 }
 
+/* ============================== КОРОТКАЯ ПЛАШКА ЗАДАНИЙ + КАРТИНКА ВАРП-ПРЫЖКА ============================== */
+
+.menu-daily-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  margin: 11px 0 12px;
+}
+.menu-daily-row.has-warp {
+  grid-template-columns: minmax(0, 1fr) clamp(236px, 38.5%, 264px);
+}
+.menu-daily-row .menu-daily-banner {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.menu-daily-row.has-warp .menu-daily-banner {
+  padding: 9px 12px 8px;
+}
+.menu-daily-row.has-warp .menu-daily-copy b { font-size: clamp(12px, 1.6vmin, 14px); }
+.menu-daily-row.has-warp .menu-daily-copy small { font-size: clamp(9px, 1.2vmin, 10.5px); }
+.menu-daily-row.has-warp .menu-daily-rule { margin-top: 5px; }
+.menu-daily-row .menu-daily-banner.is-claimed .menu-daily-actions { display: flex; }
+
+.menu-warp-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 7px;
+  overflow: hidden;
+  border-radius: 23px;
+  border: 1px solid rgba(255, 214, 142, 0.82);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 188, 94, 0.25), transparent 34%),
+    radial-gradient(circle at 100% 100%, rgba(102, 230, 255, 0.24), transparent 42%),
+    linear-gradient(145deg, rgba(62, 35, 95, 0.98), rgba(11, 15, 49, 0.99));
+  box-shadow:
+    0 0 0 1px rgba(255, 244, 206, 0.10) inset,
+    0 10px 28px rgba(0, 0, 0, 0.32),
+    0 0 26px rgba(255, 178, 84, 0.21),
+    0 0 38px rgba(116, 134, 255, 0.16);
+  isolation: isolate;
+  animation: warp-frame-breathe 3.2s ease-in-out infinite;
+}
+.menu-warp-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 20%, rgba(255, 241, 192, 0.17) 44%, transparent 63%);
+  transform: translateX(-110%);
+  animation: warp-frame-sheen 4.8s ease-in-out infinite;
+}
+.menu-warp-frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border-radius: 19px;
+  border: 1px solid rgba(137, 235, 255, 0.22);
+  pointer-events: none;
+}
+
+.menu-warp-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #080720;
+  color: #fff1c8;
+  line-height: 0;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.45), 0 0 18px rgba(112, 218, 255, 0.17);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+.menu-warp-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.18s ease, transform 0.22s ease;
+}
+.menu-warp-picture:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 25px rgba(0, 0, 0, 0.5), 0 0 27px rgba(112, 218, 255, 0.34), 0 0 30px rgba(255, 184, 90, 0.2);
+}
+.menu-warp-picture:hover .menu-warp-art { filter: brightness(1.13) saturate(1.08); transform: scale(1.025); }
+.menu-warp-picture:active { transform: translateY(0) scale(0.982); }
+.menu-warp-picture:focus-visible { outline: 3px solid #98f1ff; outline-offset: 3px; }
+
+.menu-warp-charge {
+  position: absolute;
+  left: 44.7%;
+  right: 3.1%;
+  bottom: 15.6%;
+  height: 19.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  color: #fff1bf;
+  font-size: clamp(9px, 1.22vmin, 11.5px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(255, 197, 101, 0.64), 0 1px 1px rgba(2, 5, 20, 0.82);
+  pointer-events: none;
+}
+.menu-warp-charge::before {
+  content: "✦";
+  flex: none;
+  color: #ffd374;
+  font-size: 1.15em;
+  text-shadow: 0 0 7px rgba(255, 203, 107, 0.9);
+}
+
+.menu-warp-caption {
+  position: relative;
+  margin: 0;
+  padding: 0 2px 1px;
+  color: #ffe1a3;
+  font-size: clamp(9px, 1.23vmin, 10.5px);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes warp-frame-breathe {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 244, 206, 0.10), 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 24px rgba(255, 178, 84, 0.18), 0 0 34px rgba(116, 134, 255, 0.14); }
+  50% { box-shadow: inset 0 0 0 1px rgba(255, 244, 206, 0.16), 0 10px 31px rgba(0, 0, 0, 0.36), 0 0 34px rgba(255, 183, 91, 0.33), 0 0 46px rgba(112, 222, 255, 0.23); }
+}
+@keyframes warp-frame-sheen {
+  0%, 48% { transform: translateX(-110%); }
+  86%, 100% { transform: translateX(110%); }
+}
+
+@media (max-width: 640px) {
+  .menu-daily-row.has-warp { grid-template-columns: minmax(0, 1fr); }
+  .menu-warp-frame { width: min(100%, 310px); justify-self: center; padding: 8px 8px 8px; }
+  .menu-daily-row.has-warp .menu-daily-actions { flex-direction: row; }
+  .menu-daily-row.has-warp .menu-daily-btn { width: auto; flex: 1 1 auto; }
+  .menu-daily-row.has-warp .menu-daily-btn--goals { flex: 0 1 36%; }
+  .menu-daily-row.has-warp .menu-daily-btn--ad { order: 0; }
+  .menu-daily-row.has-warp .menu-daily-banner.is-reset-ready .menu-daily-btn--goals,
+  .menu-daily-row.has-warp .menu-daily-banner.is-claimed .menu-daily-btn--goals { flex-basis: 100%; width: 100%; }
+  .menu-warp-caption { font-size: 10.5px; }
+  .menu-warp-charge { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-warp-frame, .menu-warp-frame::before { animation: none; }
+  .menu-warp-picture, .menu-warp-art { transition: none; }
+}
+
 /* ============================== ПОЛИГОН РЕЙДЕРОВ ============================== */
 
 .raider-lab-hud .hud-center { display: none; }
