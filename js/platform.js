@@ -135,11 +135,23 @@
     },
 
     _shouldUseMock: function () {
+      var forceReal = false;
       try {
         var search = String((global.location && global.location.search) || '');
-        if (/[?&](?:pkbReal|gpReal)=1(?:&|$)/.test(search)) return false;
+        forceReal = /[?&](?:pkbReal|gpReal)=1(?:&|$)/.test(search);
       } catch (err) { /* ignore */ }
-      return this._isLocal();
+      if (forceReal) return false;
+      if (this._isLocal()) return true;
+      // PkbSDK общается с родительским окном площадки через postMessage.
+      // Если страница открыта напрямую (например, GitHub Pages), window.parent
+      // совпадает с window: SDK принял бы собственное сообщение pkbsdk:ready
+      // за ответ площадки и зациклил бы postMessage, съедая главный поток.
+      // В автономном окне платформа недоступна — работаем как гостевой запуск.
+      try {
+        return !global.parent || global.parent === global;
+      } catch (err) {
+        return true;
+      }
     },
 
     init: function () {
