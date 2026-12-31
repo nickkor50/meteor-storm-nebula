@@ -5002,7 +5002,7 @@
       el.warpMenuFrame.classList.toggle('is-ready', hasTarget);
     }
     var en = I18N.getLanguage() === 'en';
-    var caption = en ? 'Return to the sector where your flight ended' : 'Вернуться в сектор, где оборвался твой полёт';
+    var caption = en ? 'Warp will return you to the last sector after death' : 'Варп вернёт тебя на последний сектор после смерти';
     if (el.warpArt) {
       el.warpArt.src = en ? 'assets/warp-jump-button-en.svg' : 'assets/warp-jump-button-ru.svg';
       el.warpArt.alt = en ? 'Warp jump button — a ship entering a glowing portal' : 'Кнопка варп-прыжка — корабль входит в сияющий портал';
@@ -5011,9 +5011,9 @@
       // Заряд уже есть, но игрок ещё не погиб в секторе дальше первого.
       // Кнопку не прячем: показываем красивую рамку и ясно объясняем, что нужно для прыжка.
       el.warpLabel.textContent = en ? ('×' + lab.warpTokens + ' · awaiting fall') : ('×' + lab.warpTokens + ' · ждёт гибели');
-      var waitCaption = en ? 'Reach a sector and fall in battle — the warp will bring you back' : 'Дойди до нужного сектора и погибни — после гибели варп вернёт тебя туда';
+      var waitCaption = caption;
       if (el.warpCaption) el.warpCaption.textContent = waitCaption;
-      el.btnWarpMenu.title = en ? 'Warp charge is saved. Reach a sector and fall in battle; this button will return you there.' : 'Варп-заряд сохранён. Дойди до нужного сектора и погибни — после гибели эта кнопка вернёт тебя туда.';
+      el.btnWarpMenu.title = caption + (en ? '. The charge is saved: fall in battle first.' : '. Заряд сохранён: сначала погибни в бою.');
       el.btnWarpMenu.setAttribute('aria-label', waitCaption + (en ? '. Warp charges: ' : '. Варп-зарядов: ') + lab.warpTokens);
       return;
     }
@@ -5078,8 +5078,8 @@
     if (state !== 'menu' || lab.warpTokens <= 0) return false;
     if (!lab.hasLastDeath) {
       showToast(I18N.getLanguage() === 'en'
-        ? 'Warp charge saved. Reach a sector and fall in battle — then the button will return you there.'
-        : 'Варп-заряд сохранён. Дойди до нужного сектора и погибни — после гибели кнопка вернёт тебя туда.', 3400);
+        ? 'Warp charge saved. First fall in battle — then the warp will return you to your last death sector.'
+        : 'Варп-заряд сохранён. Сначала погибни в бою — и варп вернёт тебя на последний сектор после смерти.', 3400);
       return false;
     }
     var target = Math.max(0, Math.min(999, lab.lastDeathSector));
