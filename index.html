@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070614">
+  <meta name="description" content="Метеорный шторм — космическая аркада на реакцию: уклоняйся от метеоров, сбивай их и собирай энергию щита." data-i18n-content="meta.description">
+  <title data-i18n="meta.title">Метеорный шторм</title>
+<link rel="stylesheet" href="css/style.css?v=20261231-release1">
+  <!-- Pikabu Games: официальный PkbSDK подключается внизу страницы после platform.js. -->
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Игровое поле: космический корабль среди метеоров" data-i18n-aria-label="aria.game"></canvas>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hud hidden" aria-live="off">
+    <div class="hud-top">
+      <div class="hud-stat">
+        <span class="hud-label" data-i18n="hud.score">СЧЁТ</span>
+        <span id="hud-score" class="hud-value">0</span>
+        <span id="hud-combo" class="combo hidden">×2</span>
+      </div>
+      <div class="hud-stat hud-stat--right">
+        <span class="hud-label" data-i18n="hud.best">РЕКОРД</span>
+        <span id="hud-best" class="hud-value hud-value--small">0</span>
+      </div>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="Пауза" title="Пауза (P)" data-i18n-aria-label="hud.pause" data-i18n-title="hud.pauseTitle">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>
+          <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hud-center" aria-hidden="true">
+      <span class="sector-label" id="hud-sector">СЕКТОР 1 · ГЛУБОКИЙ КОСМОС</span>
+      <div class="wave">
+        <span class="wave-label"><span data-i18n="hud.wave">ВОЛНА</span> <b id="hud-wave">1</b></span>
+        <span class="wave-bar"><i id="wave-bar-fill"></i></span>
+      </div>
+      <div id="boss-bar" class="boss-bar hidden">
+        <span class="boss-label"><span data-i18n="hud.boss">БОСС</span> <b id="boss-name">ГЛЫБА</b></span>
+        <span class="boss-track"><i id="boss-hp-fill"></i></span>
+      </div>
+      <div id="hud-effects" class="effects"></div>
+      <div id="hud-anomaly" class="anomaly-chip hidden" role="status"></div>
+      <div id="hud-relics" class="hud-relics" aria-label="Улучшения текущего забега"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-hint">
+        <span class="desktop-only" data-i18n-html="hud.desktopHint"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> / <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> — манёвр · <kbd>Пробел</kbd> — щит</span>
+        <span class="touch-only" data-i18n="hud.touchHint">Веди пальцем, чтобы маневрировать по экрану</span>
+      </div>
+      <div class="shield">
+        <div class="shield-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button id="btn-dash" class="shield-btn dash-btn hidden" type="button" disabled aria-label="Фазовый рывок">
+          <span id="dash-label">Рывок</span>
+        </button>
+        <button id="btn-shield" class="shield-btn" type="button" disabled aria-label="Активировать щит" data-i18n-aria-label="hud.shieldAria">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 3l7 2.6v5.6c0 4.3-2.8 7.7-7 9.8-4.2-2.1-7-5.5-7-9.8V5.6L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 8v7M8.5 11.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span data-i18n="hud.shield">Щит</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== МЕНЮ ===================== -->
+  <section id="screen-menu" class="screen">
+    <div class="panel menu-panel">
+      <div class="eyebrow" data-i18n="menu.eyebrow">АРКАДА НА РЕАКЦИЮ</div>
+      <h1 class="title"><span data-i18n="menu.title1">МЕТЕОРНЫЙ</span><span class="title-accent" data-i18n="menu.title2">ШТОРМ</span></h1>
+      <p class="lead" data-i18n="menu.lead">Уклоняйся от метеоров, сбивай их, собирай кристаллы и бонусы. Каждая волна ускоряет шторм, перед новым сектором ждёт босс, а за победу над ним открывается новый сектор и новый корабль.</p>
+      <button id="btn-play" class="btn btn-primary btn-play" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z" fill="currentColor"/>
+        </svg>
+        <span data-i18n="menu.play">ИГРАТЬ</span>
+      </button>
+      <button id="btn-tutorial" class="btn btn-secondary btn-tutorial" type="button">
+        <span data-i18n="menu.tutorial">ОБУЧЕНИЕ</span>
+      </button>
+      <div id="menu-daily-banner" class="menu-daily-banner" role="region" aria-label="Ежедневные задания и награда">
+        <div class="menu-daily-top">
+          <span class="menu-daily-kicker" id="menu-daily-kicker">ЕЖЕДНЕВНЫЙ ВЫЗОВ</span>
+          <span class="menu-daily-progress" id="menu-daily-progress">0 / 3</span>
+        </div>
+        <div class="menu-daily-main">
+          <span class="menu-daily-seal" aria-hidden="true">✦</span>
+          <span class="menu-daily-copy">
+            <b id="menu-daily-title">Выполни 3 задания дня — получи варп-прыжок</b>
+            <small id="menu-daily-sub">Варп перенесёт к сектору, где ты погиб в прошлый раз</small>
+          </span>
+        </div>
+        <div class="menu-daily-meters" id="menu-daily-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="menu-daily-actions">
+          <button id="btn-menu-daily-goals" class="menu-daily-btn menu-daily-btn--goals" type="button">К ЗАДАНИЯМ</button>
+          <button id="btn-menu-daily-ad" class="menu-daily-btn menu-daily-btn--ad" type="button">СМОТРЕТЬ РЕКЛАМУ → ВАРП</button>
+        </div>
+        <p class="menu-daily-rule" id="menu-daily-rule">Один варп-заряд в день: выполни все задания ИЛИ посмотри рекламу.</p>
+      </div>
+      <button id="btn-ships-menu" class="menu-ship-btn" type="button" aria-label="Открыть раздел «Корабли» и выбрать корабль" data-i18n-aria-label="menu.shipAria">
+        <canvas id="menu-ship-preview" class="menu-ship-preview" aria-hidden="true"></canvas>
+        <span class="menu-ship-body">
+          <span class="menu-ship-kicker" data-i18n="menu.yourShip">ТВОЙ КОРАБЛЬ</span>
+          <span class="menu-ship-title" id="menu-ship-name">Разведчик</span>
+          <span class="menu-ship-hint" id="menu-ship-hint">Следующий: «Штурмовик» — сектор 2</span>
+        </span>
+        <span class="menu-ship-count" id="menu-ship-count">1 / 6</span>
+        <span class="menu-ship-arrow" aria-hidden="true">→</span>
+      </button>
+      <div class="menu-meta">
+        <span class="chip"><span data-i18n="menu.best">Рекорд:</span> <b id="menu-best">0</b></span>
+        <span class="chip"><span data-i18n="menu.bestSector">Лучший сектор:</span> <b id="menu-best-sector">1</b></span>
+        <button id="btn-sound-menu" class="chip chip-btn" type="button" aria-haspopup="dialog">
+          <span id="sound-label" data-i18n="menu.sound">Звук и музыка</span>
+        </button>
+        <button id="btn-goals-menu" class="chip chip-btn lab-entry-btn" type="button">
+          <span id="goals-label">Цели и испытания</span>
+        </button>
+        <button id="btn-warp-menu" class="chip chip-btn lab-warp-btn hidden" type="button">
+          <span id="warp-label">Варп-прыжок</span>
+        </button>
+        <button id="btn-reset-progress" class="chip chip-btn chip-danger" type="button" aria-haspopup="dialog">
+          <span data-i18n="menu.reset">Сбросить прогресс</span>
+        </button>
+        <button id="btn-lang-menu" class="chip chip-btn lang-btn" type="button" aria-label="Переключить язык" data-i18n-aria-label="lang.switchAria">
+          English
+        </button>
+      </div>
+
+      <details class="howto">
+        <summary data-i18n="menu.howto">Как играть</summary>
+        <ul>
+          <li data-i18n-html="howto.controls"><b>Манёвр:</b> стрелки <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> или <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, мышь или палец на экране — корабль летит во все стороны.</li>
+          <li data-i18n-html="howto.fire"><b>Огонь:</b> корабль стреляет сам.</li>
+          <li data-i18n-html="howto.meteors"><b>Метеоры:</b> маленькие разбиваются с одного попадания, средние и большие делятся на части.</li>
+          <li data-i18n-html="howto.energy"><b>Энергия:</b> собирай кристаллы с обломков — три кристалла заряжают щит. Щит сносит все метеоры на экране и даёт короткую неуязвимость. С каждым новым кругом боссов кристаллы выпадают реже, но никогда не перестают совсем.</li>
+          <li data-i18n-html="howto.waves"><b>Волны:</b> каждые 15 секунд шторм становится быстрее, а сверху появляется капсула с бонусом.</li>
+          <li data-i18n-html="howto.bosses"><b>Боссы и сектора:</b> каждые 5 волн, перед переходом в новый сектор, появляется босс — огромный боевой корабль. У каждого из пяти боссов своя модель и уникальные атаки, а от первого к пятому корабли становятся всё массивнее и детальнее. Перед выходом босса — затишье, плавный HP-бар и 3-секундный щит; щит взрывает метеоры, и начинается бой. После победы — гиперпрыжок в новый сектор и новый корабль. После пятого босса сектора и боссы идут по кругу, пока шторм не одолеет корабль; HP боссов с каждым новым кругом растёт на 30% от базового.</li>
+          <li data-i18n-html="howto.threats"><b>Угрозы секторов:</b> первый сектор всегда метеорный шторм. Каждый следующий случайно получает новый тип угрозы, не совпадающий с предыдущим: метеорный шторм, эскадрилья малых кораблей, обломки станции, ледяные осколки или быстрые кометы.</li>
+          <li data-i18n-html="howto.powerups"><b>Бонусы временные:</b> тройной выстрел, плазменный луч, ×2 очки, замедление времени и магнит. Их таймеры видны вверху экрана.</li>
+          <li data-i18n-html="howto.ships"><b>Корабли:</b> открываются при достижении нового сектора: «Штурмовик» — сектор 2, «Страж» — 3, «Жнец» — 4, «Омега» — 5, «Сингулярность» — 6. «Сингулярность» собирает возможности предыдущих кораблей. У каждого своя внешность, орудие и способность.</li>
+          <li data-i18n-html="howto.combo"><b>Серия:</b> сбивай метеоры подряд — множитель очков растёт.</li>
+          <li data-i18n-html="howto.music"><b>Звук и музыка:</b> фоновая музыка меняется с каждым сектором (пять треков по кругу), а боевая — подбирается под босса (пять тем по кругу). В настройках звука все треки можно послушать. Перед боссом музыка затихает и возвращается только после его щита; фон возвращается под звук гиперпрыжка.</li>
+          <li data-i18n-html="howto.saving"><b>Сохранение:</b> рекорд, лучший сектор, открытые корабли и выбранный корабль сохраняются локально и в облаке Пикабу Игр. В меню есть красная кнопка «Сбросить прогресс»: после подтверждения она очищает рекорд, лучший сектор, открытые корабли и облачную копию.</li>
+        </ul>
+        <p class="keys-note desktop-only" data-i18n-html="menu.keysNote"><kbd>Пробел</kbd> — щит · <kbd>P</kbd> / <kbd>Esc</kbd> — пауза</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== ЛАБОРАТОРИЯ УДЕРЖАНИЯ: ВЫБОР УЛУЧШЕНИЯ ===================== -->
+  <section id="screen-relic" class="screen relic-screen hidden" role="dialog" aria-modal="true" aria-labelledby="relic-title">
+    <div class="panel wide-panel relic-panel">
+      <div class="eyebrow" id="relic-eyebrow">НОВАЯ ВОЗМОЖНОСТЬ</div>
+      <h2 class="panel-title" id="relic-title">ВЫБЕРИ УЛУЧШЕНИЕ</h2>
+      <p class="lab-lead" id="relic-lead">Босс повержен. Выбери один модуль — он останется с тобой до конца забега.</p>
+      <div id="relic-choices" class="relic-grid" role="group" aria-label="Доступные улучшения"></div>
+      <p class="lab-hint" id="relic-hint">Выбор обязателен. Следующее улучшение — после следующего босса.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ЗАДАНИЯ ДНЯ ВЫПОЛНЕНЫ · ВАРП-НАГРАДА ===================== -->
+  <section id="screen-daily-reward" class="screen daily-reward-screen hidden" role="dialog" aria-modal="true" aria-labelledby="daily-reward-title">
+    <div class="daily-reward-rays" aria-hidden="true"></div>
+    <div class="panel daily-reward-panel">
+      <div class="eyebrow" id="daily-reward-eyebrow">ЕЖЕДНЕВНЫЕ КОНТРАКТЫ ВЫПОЛНЕНЫ</div>
+      <div class="daily-reward-seal" aria-hidden="true"><span>✦</span><b>3 / 3</b></div>
+      <h2 class="panel-title" id="daily-reward-title">ДЕНЬ ЗАКРЫТ!</h2>
+      <p class="daily-reward-lead" id="daily-reward-lead">Все три задания выполнены. Космос награждает тебя варп-зарядом.</p>
+      <div class="daily-reward-prize">
+        <span class="daily-reward-prize-icon" aria-hidden="true">↯</span>
+        <span class="daily-reward-prize-text"><b id="daily-reward-amount">+1 ВАРП-ЗАРЯД</b><small id="daily-reward-use">Один прыжок к сектору последней гибели</small></span>
+      </div>
+      <div class="daily-reward-streak" id="daily-reward-streak">Серия: 1 день · Зарядов: 1</div>
+      <button id="btn-daily-reward-claim" class="btn btn-primary daily-reward-claim" type="button">ЗАБРАТЬ НАГРАДУ</button>
+      <p class="daily-reward-foot" id="daily-reward-foot">Кнопка варп-прыжка появится в главном меню. Заряд расходуется только при использовании.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ЛАБОРАТОРИЯ УДЕРЖАНИЯ: ЦЕЛИ И ИСПЫТАНИЯ ===================== -->
+  <section id="screen-goals" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="goals-title">
+    <div class="panel wide-panel goals-panel">
+      <div class="eyebrow" id="goals-eyebrow">ЛАБОРАТОРИЯ ПИЛОТА</div>
+      <h2 class="panel-title" id="goals-title">ЦЕЛИ И ИСПЫТАНИЯ</h2>
+      <div id="goals-summary" class="goals-summary"></div>
+      <div class="lab-section-head">
+        <h3 id="daily-title">КОНТРАКТЫ ДНЯ</h3>
+        <span id="daily-reset-note">Обновляются каждый день</span>
+      </div>
+      <div id="daily-contracts" class="contract-grid"></div>
+      <div id="daily-reset-panel" class="daily-reset-panel hidden">
+        <div class="daily-reset-icon" aria-hidden="true">↻</div>
+        <div class="daily-reset-copy">
+          <b id="daily-reset-title">Хочешь ещё один варп-заряд?</b>
+          <small id="daily-reset-sub">Варп использован — посмотри рекламу, чтобы сбросить задания дня и пройти их заново.</small>
+        </div>
+        <button id="btn-daily-reset-ad" class="daily-reset-btn" type="button">СМОТРЕТЬ РЕКЛАМУ · СБРОСИТЬ ЗАДАНИЯ</button>
+        <p class="daily-reset-note" id="daily-reset-note">После сброса можно снова выполнить три задания или посмотреть рекламу ради следующего варп-прыжка.</p>
+      </div>
+      <div class="lab-section-head">
+        <h3 id="mastery-title">МАСТЕРСТВО КОРАБЛЕЙ</h3>
+        <span id="mastery-note">Звёзды — только знак мастерства, без бонусов к урону</span>
+      </div>
+      <div id="mastery-grid" class="mastery-grid"></div>
+      <div class="lab-actions">
+        <button id="btn-goals-play" class="btn btn-primary" type="button">ИГРАТЬ</button>
+        <button id="btn-goals-back" class="btn btn-secondary" type="button">НАЗАД</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== КОРАБЛИ ===================== -->
+  <section id="screen-ships" class="screen hidden">
+    <div class="panel ships-panel">
+      <div class="eyebrow" data-i18n="ships.eyebrow">ПРОГРЕСС ЗА СЕКТОРА</div>
+      <h2 class="panel-title" data-i18n="ships.title">КОРАБЛИ</h2>
+      <p class="ships-lead" data-i18n="ships.lead">Шесть кораблей открываются при достижении нового сектора — после победы над его боссом: «Штурмовик» — сектор 2, «Страж» — сектор 3, «Жнец» — сектор 4, «Омега» — сектор 5, «Сингулярность» — сектор 6. «Сингулярность» собирает возможности предыдущих кораблей. Выбранный корабль используется во всех следующих забегах.</p>
+      <div id="ship-grid" class="ships-grid"></div>
+      <div class="ships-actions">
+        <button id="btn-ships-play" class="btn btn-primary" type="button" data-i18n="ships.play">ИГРАТЬ НА ВЫБРАННОМ</button>
+        <button id="btn-ships-back" class="btn btn-secondary" type="button" data-i18n="ships.back">НАЗАД</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ЗВУК И МУЗЫКА ===================== -->
+  <section id="screen-sound" class="screen hidden">
+    <div class="panel sound-panel" role="dialog" aria-modal="true" aria-labelledby="sound-title">
+      <div class="eyebrow" data-i18n="sound.eyebrow">НАСТРОЕНИЕ КОСМОСА</div>
+      <h2 class="panel-title" id="sound-title" data-i18n="sound.title">ЗВУК И МУЗЫКА</h2>
+      <p class="sound-lead" data-i18n="sound.lead">Фон — по секторам 1–5, боевая тема — по боссам 1–5; оба цикла повторяются. Клик по карточке — послушать.</p>
+
+      <div class="sound-switches">
+        <div class="sound-switch-row">
+          <span class="sound-switch-label" data-i18n="sound.sfx">Звуковые эффекты</span>
+          <button id="btn-sfx-toggle" class="sound-toggle is-on" type="button" aria-pressed="true">Вкл</button>
+        </div>
+        <div class="sound-switch-row">
+          <span class="sound-switch-label" data-i18n="sound.music">Музыка</span>
+          <button id="btn-music-toggle" class="sound-toggle is-on" type="button" aria-pressed="true">Вкл</button>
+        </div>
+      </div>
+
+      <div class="sound-volumes">
+        <label class="sound-volume">
+          <span data-i18n="sound.musicVolume">Громкость музыки</span>
+          <input id="music-volume" type="range" min="0" max="100" step="1" value="50" aria-label="Громкость музыки" data-i18n-aria-label="sound.musicVolumeAria">
+          <b id="music-volume-label">50%</b>
+        </label>
+        <label class="sound-volume">
+          <span data-i18n="sound.sfxVolume">Громкость эффектов</span>
+          <input id="sfx-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Громкость звуковых эффектов" data-i18n-aria-label="sound.sfxVolumeAria">
+          <b id="sfx-volume-label">100%</b>
+        </label>
+      </div>
+
+      <div class="sound-section-title" data-i18n="sound.ambientSection">Фоновая музыка · по секторам</div>
+      <div id="sound-tracks" class="sound-tracks" role="group" aria-label="Фоновая музыка по секторам" data-i18n-aria-label="sound.ambientAria"></div>
+
+      <div class="sound-section-title" data-i18n="sound.bossSection">Боевая музыка · по боссам</div>
+      <div id="boss-tracks" class="sound-tracks sound-tracks--boss" role="group" aria-label="Боевая музыка по боссам" data-i18n-aria-label="sound.bossAria"></div>
+
+      <p class="sound-hint sound-hint--center" data-i18n="sound.hint">Клик по карточке — предпросмотр, повторный клик — стоп. В игре всё переключается само.</p>
+
+      <p class="sound-credits" data-i18n-html="sound.credits">Музыка: OpenGameArt.org — Tsorthan Grove, MintoDog, Eric Matyas, YannZ и др. Лицензии CC0 / CC BY. Полные кредиты — в <code>audio/CREDITS.md</code>.</p>
+
+      <div class="sound-actions">
+        <button id="btn-sound-back" class="btn btn-primary" type="button" data-i18n="sound.done">ГОТОВО</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ПОДТВЕРЖДЕНИЕ СБРОСА ===================== -->
+  <section id="screen-reset-confirm" class="screen hidden">
+    <div class="panel small-panel reset-panel" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+      <div class="eyebrow" data-i18n="reset.eyebrow">СБРОС ПРОГРЕССА</div>
+      <h2 class="panel-title" id="reset-confirm-title" data-i18n="reset.title">Вы уверены?</h2>
+      <p class="reset-note" data-i18n="reset.note1">Будут удалены рекорд, лучший сектор и открытые корабли. Отменить действие нельзя.</p>
+        <p class="reset-note reset-note--muted" data-i18n="reset.note2">Облачное сохранение Пикабу Игр также будет очищено.</p>
+      <div class="reset-actions">
+        <button id="btn-reset-confirm-no" class="btn btn-secondary" type="button" data-i18n="reset.no">Нет</button>
+        <button id="btn-reset-confirm-yes" class="btn btn-danger" type="button" data-i18n="reset.yes">Да</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ПАУЗА ===================== -->
+  <section id="screen-pause" class="screen hidden">
+    <div class="panel small-panel">
+      <div class="eyebrow" data-i18n="pause.eyebrow">ПЕРЕДЫШКА</div>
+      <h2 class="panel-title" data-i18n="pause.title">ПАУЗА</h2>
+      <button id="btn-resume" class="btn btn-primary" type="button" data-i18n="pause.resume">ПРОДОЛЖИТЬ</button>
+      <button id="btn-pause-menu" class="btn btn-ghost" type="button" data-i18n="pause.menu">В МЕНЮ</button>
+      <button id="btn-sound-pause" class="btn btn-ghost" type="button" aria-haspopup="dialog">
+        <span id="sound-label-pause" data-i18n="menu.sound">Звук и музыка</span>
+      </button>
+      <button id="btn-lang-pause" class="btn btn-ghost lang-btn" type="button" aria-label="Переключить язык" data-i18n-aria-label="lang.switchAria">
+        English
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ АВТОПРОДОЛЖЕНИЕ ПОСЛЕ РЕКЛАМЫ (3 СЕКУНДЫ) ============ -->
+  <section id="screen-ad-countdown" class="screen hidden">
+    <div class="panel small-panel ad-countdown-panel" role="status" aria-live="assertive" aria-atomic="true">
+      <div class="ad-countdown-value" id="ad-countdown-value" aria-hidden="true">3</div>
+    </div>
+  </section>
+
+  <!-- ===================== ИГРА ОКОНЧЕНА ===================== -->
+  <section id="screen-over" class="screen hidden">
+    <div class="panel over-panel">
+      <div class="over-main">
+        <div class="eyebrow" id="over-eyebrow" data-i18n="over.eyebrow">ПОПЫТКА ЗАВЕРШЕНА</div>
+        <h2 class="panel-title" data-i18n="over.title">ИГРА ОКОНЧЕНА</h2>
+        <div class="result">
+          <div class="result-item">
+            <span class="hud-label" data-i18n="over.score">СЧЁТ</span>
+            <b id="over-score">0</b>
+          </div>
+          <div class="result-item">
+            <span class="hud-label" data-i18n="over.time">ВРЕМЯ</span>
+            <b id="over-time">0 с</b>
+          </div>
+          <div class="result-item">
+            <span class="hud-label" data-i18n="over.best">РЕКОРД</span>
+            <b id="over-best">0</b>
+          </div>
+        </div>
+        <div id="over-record" class="record-badge hidden" data-i18n="over.newRecord">НОВЫЙ РЕКОРД!</div>
+        <button id="btn-revive" class="btn btn-primary btn-revive" type="button">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M10.5 9.6v5.8l5-2.9z" fill="currentColor"/>
+          </svg>
+          <span class="btn-stack">
+            <span data-i18n="over.revive">ПРОДОЛЖИТЬ</span>
+            <small data-i18n="over.reviveSub">за просмотр рекламы · один раз за попытку</small>
+          </span>
+        </button>
+        <button id="btn-restart" class="btn btn-secondary" type="button" data-i18n="over.playAgain">ИГРАТЬ ЗАНОВО</button>
+        <button id="btn-to-menu" class="btn btn-ghost" type="button" data-i18n="over.menu">В МЕНЮ</button>
+        <p class="over-note" data-i18n="over.note">Перед следующей попыткой может показываться реклама.</p>
+      </div>
+
+    </div>
+
+    <div id="over-busy" class="busy-veil hidden" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span data-i18n="over.busy">Загрузка рекламы…</span>
+    </div>
+  </section>
+
+  <!-- ============ Интерактивное обучение (требование каталога VK Games) ============ -->
+  <section id="vk-tutorial" class="vk-tutorial hidden" role="dialog" aria-modal="false" aria-labelledby="vk-tutorial-title">
+    <div class="vk-tutorial-card">
+      <div class="vk-tutorial-kicker">
+        <span data-i18n="tutorial.kicker">ОБУЧЕНИЕ</span>
+        <span id="vk-tutorial-step">1 / 3</span>
+      </div>
+      <h2 class="vk-tutorial-title" id="vk-tutorial-title">Управляй кораблём</h2>
+      <p class="vk-tutorial-text" id="vk-tutorial-text">Двигайся стрелками, WASD, мышью или пальцем. Подвигай корабль в любую сторону.</p>
+      <div class="vk-tutorial-actions">
+        <button id="vk-tutorial-play" class="btn btn-primary hidden" type="button" data-i18n="tutorial.play">ИГРАТЬ</button>
+        <button id="vk-tutorial-exit" class="btn btn-ghost" type="button" data-i18n="tutorial.skip">ПРОПУСТИТЬ</button>
+      </div>
+    </div>
+  </section>
+
+        <!-- ============ Демо-заглушка рекламы (только локальный предпросмотр) ============ -->
+  <section id="screen-ad" class="screen screen-ad hidden" role="dialog" aria-modal="true" aria-label="Демонстрация рекламы" data-i18n-aria-label="ad.aria">
+    <div class="panel ad-panel">
+      <div class="ad-tag" data-i18n="ad.demoTag">ДЕМО-РЕКЛАМА</div>
+      <h2 class="panel-title" id="ad-title" data-i18n="ad.title">РЕКЛАМНЫЙ БЛОК</h2>
+          <p class="ad-text" data-i18n="ad.text">В опубликованной версии здесь показывается настоящая реклама Пикабу Игр.</p>
+      <p class="ad-reward hidden" id="ad-reward" data-i18n="ad.reward">Награда начислится после просмотра…</p>
+      <div class="ad-progress"><i id="ad-progress-fill"></i></div>
+          <p class="ad-sub" id="ad-sub" data-i18n="ad.subReal">Локальный предпросмотр: в Пикабу Играх реклама показывается через Pikabu SDK</p>
+    </div>
+  </section>
+
+  <!-- ============ Карточка награды: новый корабль (слева внизу, 5 секунд) ============ -->
+  <aside id="ship-reward" class="ship-reward hidden" role="status" aria-live="polite">
+    <div class="ship-reward-ribbon" data-i18n="reward.ribbon">НАГРАДА</div>
+    <div class="ship-reward-main">
+      <canvas id="ship-reward-preview" class="ship-reward-preview" aria-hidden="true"></canvas>
+      <div class="ship-reward-info">
+        <span class="ship-reward-kicker" data-i18n="reward.kicker">НОВЫЙ КОРАБЛЬ</span>
+        <b class="ship-reward-name" id="ship-reward-name">Штурмовик</b>
+        <span class="ship-reward-perk" id="ship-reward-perk"></span>
+      </div>
+    </div>
+    <div class="ship-reward-foot">
+      <span><b id="ship-reward-context">Сектор 2</b> <span data-i18n="reward.choose">· выбери в разделе «Корабли»</span></span>
+      <span class="ship-reward-star" aria-hidden="true">★</span>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Для игры нужен включённый JavaScript. / JavaScript is required to play.</div>
+  </noscript>
+</div>
+
+<script src="js/i18n.js?v=20261231-release1"></script>
+<script src="js/platform.js?v=20261231-release1"></script>
+<script>
+  // Официальный PkbSDK (Пикабу Игры). Скрипт и init() работают внутри
+  // страницы игры на площадке или в тестовом окружении Студии.
+  // В локальной имитации сеть не нужна; ?pkbReal=1 отключает имитацию.
+  (function () {
+    var local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (local && !/[?&](?:pkbReal|gpReal)=1(?:&|$)/.test(location.search)) return;
+    function onReady() {
+      if (!window.PkbSDK || typeof window.PkbSDK.init !== 'function') {
+        window.YG._onPkbFail(new Error('PkbSDK не определён'));
+        return;
+      }
+      Promise.resolve().then(function () { return window.PkbSDK.init(); }).then(function (sdk) {
+        if (sdk) window.YG._onPkb(sdk);
+        else window.YG._onPkbFail(new Error('PkbSDK.init() вернул пустое значение'));
+      }, function (err) {
+        window.YG._onPkbFail(err);
+      });
+    }
+    // Тестовый стенд может заранее внедрить PkbSDK (в т.ч. на localhost).
+    if (window.PkbSDK && typeof window.PkbSDK.init === 'function') { onReady(); return; }
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://games.pikabu.ru/sdk/sdk.js';
+    script.onload = onReady;
+    script.onerror = function () { window.YG._onPkbFail(new Error('Не удалось загрузить скрипт PkbSDK')); };
+    document.head.appendChild(script);
+  })();
+</script>
+<script src="js/game.js?v=20261231-release1"></script>
+</body>
+</html>
