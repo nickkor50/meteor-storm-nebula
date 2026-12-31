@@ -710,7 +710,7 @@
     warpMenuFrame: $('warp-menu-frame'),
     warpArt: $('warp-art'),
     warpCaption: $('warp-caption'),
-    menuDaily: $('menu-daily-banner'),
+    menuDaily: $('menu-contract-hub'),
     menuDailyRow: $('menu-daily-row'),
     menuDailyKicker: $('menu-daily-kicker'),
     menuDailyProgress: $('menu-daily-progress'),
@@ -719,7 +719,7 @@
     menuDailyPips: $('menu-daily-pips'),
     menuDailyRule: $('menu-daily-rule'),
     btnMenuDailyGoals: $('btn-menu-daily-goals'),
-    btnMenuDailyAd: $('btn-menu-daily-ad'),
+    btnMenuDailyAd: $('btn-menu-reward-video'),
     dailyRewardScreen: $('screen-daily-reward'),
     dailyRewardEyebrow: $('daily-reward-eyebrow'),
     dailyRewardTitle: $('daily-reward-title'),
@@ -4905,7 +4905,7 @@
     var en = I18N.getLanguage() === 'en';
     var claimed = lab.claimed, done = labDoneToday(), viaAd = claimed && lab.rewardMode === 'ad';
     el.menuDaily.classList.toggle('is-claimed', claimed);
-    el.menuDaily.classList.toggle('is-ad', viaAd);
+    el.menuDaily.classList.toggle('is-video-reward', viaAd);
     el.menuDaily.classList.toggle('is-reset-ready', claimed && lab.resetReady);
     if (el.menuDailyKicker) el.menuDailyKicker.textContent = claimed ? (lab.resetReady ? (en ? 'WARP USED · RESET AVAILABLE' : 'ВАРП ИСПОЛЬЗОВАН · СБРОС ДОСТУПЕН') : (viaAd ? (en ? 'REWARD RECEIVED · AD' : 'НАГРАДА ПОЛУЧЕНА · РЕКЛАМА') : (en ? 'REWARD RECEIVED · TASKS' : 'НАГРАДА ПОЛУЧЕНА · ЗАДАНИЯ'))) : (en ? 'DAILY CHALLENGE' : 'ЕЖЕДНЕВНЫЙ ВЫЗОВ');
     if (el.menuDailyProgress) el.menuDailyProgress.textContent = claimed ? '✓ 3 / 3' : (done + ' / 3');
