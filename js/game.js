@@ -4993,7 +4993,7 @@
     ensureLabDay();
     var hasCharge = lab.warpTokens > 0;
     var canShow = hasCharge;
-    var hasTarget = lab.hasLastDeath && lab.lastDeathSector > 0;
+    var hasTarget = lab.hasLastDeath;
     if (el.warpMenuFrame) el.warpMenuFrame.classList.toggle('hidden', !canShow);
     if (el.menuDailyRow) el.menuDailyRow.classList.toggle('has-warp', canShow);
     if (!canShow) return;
@@ -5011,9 +5011,9 @@
       // Заряд уже есть, но игрок ещё не погиб в секторе дальше первого.
       // Кнопку не прячем: показываем красивую рамку и ясно объясняем, что нужно для прыжка.
       el.warpLabel.textContent = en ? ('×' + lab.warpTokens + ' · awaiting fall') : ('×' + lab.warpTokens + ' · ждёт гибели');
-      var waitCaption = en ? 'Reach sector 2 and fall there — the warp will bring you back' : 'Дойди до сектора 2 и погибни там — варп вернёт тебя туда';
+      var waitCaption = en ? 'Reach a sector and fall in battle — the warp will bring you back' : 'Дойди до нужного сектора и погибни — после гибели варп вернёт тебя туда';
       if (el.warpCaption) el.warpCaption.textContent = waitCaption;
-      el.btnWarpMenu.title = en ? 'Warp charge is saved. Reach sector 2 and fall there; this button will return you to that sector.' : 'Варп-заряд сохранён. Дойди до сектора 2 и погибни там — эта кнопка вернёт тебя в тот сектор.';
+      el.btnWarpMenu.title = en ? 'Warp charge is saved. Reach a sector and fall in battle; this button will return you there.' : 'Варп-заряд сохранён. Дойди до нужного сектора и погибни — после гибели эта кнопка вернёт тебя туда.';
       el.btnWarpMenu.setAttribute('aria-label', waitCaption + (en ? '. Warp charges: ' : '. Варп-зарядов: ') + lab.warpTokens);
       return;
     }
@@ -5076,13 +5076,13 @@
 
   function startLabWarpRun() {
     if (state !== 'menu' || lab.warpTokens <= 0) return false;
-    if (!lab.hasLastDeath || lab.lastDeathSector <= 0) {
+    if (!lab.hasLastDeath) {
       showToast(I18N.getLanguage() === 'en'
-        ? 'Warp charge saved. Reach sector 2 and fall there — then the button will return you to that sector.'
-        : 'Варп-заряд сохранён. Дойди до сектора 2 и погибни там — тогда кнопка вернёт тебя в тот сектор.', 3400);
+        ? 'Warp charge saved. Reach a sector and fall in battle — then the button will return you there.'
+        : 'Варп-заряд сохранён. Дойди до нужного сектора и погибни — после гибели кнопка вернёт тебя туда.', 3400);
       return false;
     }
-    var target = Math.max(1, Math.min(999, lab.lastDeathSector));
+    var target = Math.max(0, Math.min(999, lab.lastDeathSector));
     lab.warpTokens -= 1;
     if (lab.claimed) lab.resetReady = true;
     saveLab();
